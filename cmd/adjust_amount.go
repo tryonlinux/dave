@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/tryonlinux/dave/internal/models"
@@ -16,7 +17,13 @@ var adjustAmountCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		db := GetDB()
 
-		identifier := args[0]
+		// Trim whitespace from identifier
+		identifier := strings.TrimSpace(args[0])
+		if identifier == "" {
+			fmt.Println("Error: Debt identifier cannot be empty")
+			return
+		}
+
 		amount, err := strconv.ParseFloat(args[1], 64)
 		if err != nil || amount < 0 {
 			fmt.Println("Error: Amount must be a non-negative number")

@@ -15,8 +15,8 @@ func GetDatabasePath() (string, error) {
 
 	daveDir := filepath.Join(homeDir, ".dave")
 
-	// Create .dave directory if it doesn't exist
-	if err := os.MkdirAll(daveDir, 0755); err != nil {
+	// Create .dave directory if it doesn't exist (0700 = owner only for security)
+	if err := os.MkdirAll(daveDir, 0700); err != nil {
 		return "", err
 	}
 

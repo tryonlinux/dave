@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/tryonlinux/dave/internal/models"
@@ -29,7 +30,13 @@ var adjustOrderCmd = &cobra.Command{
 			return
 		}
 
-		identifier := args[0]
+		// Trim whitespace from identifier
+		identifier := strings.TrimSpace(args[0])
+		if identifier == "" {
+			fmt.Println("Error: Debt identifier cannot be empty")
+			return
+		}
+
 		order, err := strconv.Atoi(args[1])
 		if err != nil || order < 1 {
 			fmt.Println("Error: Order must be a positive integer")

@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/tryonlinux/dave/internal/models"
@@ -16,7 +17,13 @@ var addCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		db := GetDB()
 
-		creditor := args[0]
+		// Trim whitespace from creditor name
+		creditor := strings.TrimSpace(args[0])
+		if creditor == "" {
+			fmt.Println("Error: Creditor name cannot be empty")
+			return
+		}
+
 		balance, err := strconv.ParseFloat(args[1], 64)
 		if err != nil || balance <= 0 {
 			fmt.Println("Error: Balance must be a positive number")

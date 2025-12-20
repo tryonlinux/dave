@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS debts (
 
 CREATE INDEX IF NOT EXISTS idx_debts_creditor ON debts(creditor);
 CREATE INDEX IF NOT EXISTS idx_debts_custom_order ON debts(custom_order);
+CREATE INDEX IF NOT EXISTS idx_debts_current_balance ON debts(current_balance);
+CREATE INDEX IF NOT EXISTS idx_debts_apr ON debts(apr);
 
 CREATE TABLE IF NOT EXISTS payments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

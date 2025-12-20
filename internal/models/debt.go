@@ -54,20 +54,19 @@ func AddDebt(db *database.DB, creditor string, balance, apr, payment float64, mo
 
 // GetAllDebts retrieves all active debts (with balance > 0) sorted by the given mode
 func GetAllDebts(db *database.DB, mode SortMode) ([]Debt, error) {
-	var orderBy string
+	var query string
 
+	// Use explicit query selection instead of string concatenation to prevent SQL injection
 	switch mode {
 	case SortModeSnowball:
-		orderBy = "ORDER BY current_balance ASC"
+		query = "SELECT id, creditor, original_balance, current_balance, apr, minimum_payment, custom_order, created_at, updated_at FROM debts WHERE current_balance > 0 ORDER BY current_balance ASC"
 	case SortModeAvalanche:
-		orderBy = "ORDER BY apr DESC"
+		query = "SELECT id, creditor, original_balance, current_balance, apr, minimum_payment, custom_order, created_at, updated_at FROM debts WHERE current_balance > 0 ORDER BY apr DESC"
 	case SortModeManual:
-		orderBy = "ORDER BY custom_order ASC"
+		query = "SELECT id, creditor, original_balance, current_balance, apr, minimum_payment, custom_order, created_at, updated_at FROM debts WHERE current_balance > 0 ORDER BY custom_order ASC"
 	default:
-		orderBy = "ORDER BY current_balance ASC"
+		query = "SELECT id, creditor, original_balance, current_balance, apr, minimum_payment, custom_order, created_at, updated_at FROM debts WHERE current_balance > 0 ORDER BY current_balance ASC"
 	}
-
-	query := fmt.Sprintf("SELECT id, creditor, original_balance, current_balance, apr, minimum_payment, custom_order, created_at, updated_at FROM debts WHERE current_balance > 0 %s", orderBy)
 
 	rows, err := db.Query(query)
 	if err != nil {

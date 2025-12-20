@@ -5,7 +5,7 @@ func CalculateMonthlyInterest(balance, apr float64) float64 {
 	if apr == 0 {
 		return 0
 	}
-	monthlyRate := apr / 100 / 12
+	monthlyRate := apr / 100 / MonthsPerYear
 	return balance * monthlyRate
 }
 

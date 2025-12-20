@@ -21,6 +21,10 @@ using the snowball or avalanche method.`,
 		// Default behavior: run show command
 		showCmd.Run(cmd, args)
 	},
+	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+		// Clean up database connection on exit
+		cleanupDatabase()
+	},
 }
 
 // Execute adds all child commands to the root command and sets flags appropriately.
@@ -65,4 +69,13 @@ func initDatabase() {
 // GetDB returns the database connection (used by commands)
 func GetDB() *database.DB {
 	return db
+}
+
+// cleanupDatabase closes the database connection
+func cleanupDatabase() {
+	if db != nil {
+		if err := db.Close(); err != nil {
+			fmt.Fprintf(os.Stderr, "Warning: Error closing database: %v\n", err)
+		}
+	}
 }

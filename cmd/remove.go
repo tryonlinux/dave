@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/tryonlinux/dave/internal/models"
@@ -14,7 +15,13 @@ var removeCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		db := GetDB()
-		identifier := args[0]
+
+		// Trim whitespace from identifier
+		identifier := strings.TrimSpace(args[0])
+		if identifier == "" {
+			fmt.Println("Error: Debt identifier cannot be empty")
+			return
+		}
 
 		// Get current sort mode
 		settings, err := models.GetSettings(db)

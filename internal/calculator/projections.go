@@ -7,6 +7,15 @@ import (
 	"github.com/tryonlinux/dave/internal/models"
 )
 
+const (
+	// MaxProjectionMonths is the maximum number of months to project (50 years)
+	MaxProjectionMonths = 600
+	// FloatingPointTolerance is the threshold for considering a balance as zero
+	FloatingPointTolerance = 0.01
+	// MonthsPerYear is the number of months in a year
+	MonthsPerYear = 12
+)
+
 // DebtProjection contains the calculated payoff information for a debt
 type DebtProjection struct {
 	Creditor       string
@@ -18,8 +27,6 @@ type DebtProjection struct {
 
 // ProjectPayoffTimeline calculates payoff projections for all debts
 func ProjectPayoffTimeline(debts []models.Debt, snowballAmount float64) []DebtProjection {
-	const maxMonths = 600 // 50 years maximum
-
 	// Create working copies of debts
 	workingDebts := make([]debtState, len(debts))
 	for i, debt := range debts {
@@ -35,7 +42,7 @@ func ProjectPayoffTimeline(debts []models.Debt, snowballAmount float64) []DebtPr
 	currentSnowball := snowballAmount
 
 	// Simulate monthly payments
-	for month := 1; month <= maxMonths; month++ {
+	for month := 1; month <= MaxProjectionMonths; month++ {
 		allPaidOff := true
 
 		// Step 1: Apply monthly interest to all active debts
@@ -58,7 +65,7 @@ func ProjectPayoffTimeline(debts []models.Debt, snowballAmount float64) []DebtPr
 				payment := math.Min(workingDebts[i].Debt.MinimumPayment, workingDebts[i].Balance)
 				workingDebts[i].Balance -= payment
 
-				if workingDebts[i].Balance <= 0.01 { // Handle floating point precision
+				if workingDebts[i].Balance <= FloatingPointTolerance {
 					workingDebts[i].Balance = 0
 					workingDebts[i].IsPaidOff = true
 					workingDebts[i].MonthsPaid = month
@@ -75,7 +82,7 @@ func ProjectPayoffTimeline(debts []models.Debt, snowballAmount float64) []DebtPr
 					extraPayment := math.Min(currentSnowball, workingDebts[i].Balance)
 					workingDebts[i].Balance -= extraPayment
 
-					if workingDebts[i].Balance <= 0.01 {
+					if workingDebts[i].Balance <= FloatingPointTolerance {
 						workingDebts[i].Balance = 0
 						workingDebts[i].IsPaidOff = true
 						workingDebts[i].MonthsPaid = month
@@ -99,9 +106,9 @@ func ProjectPayoffTimeline(debts []models.Debt, snowballAmount float64) []DebtPr
 			monthlyInterest := CalculateMonthlyInterest(ws.Debt.CurrentBalance, ws.Debt.APR)
 			if ws.Debt.MinimumPayment+snowballAmount <= monthlyInterest {
 				payable = false
-				monthsToPayoff = maxMonths
+				monthsToPayoff = MaxProjectionMonths
 			} else {
-				monthsToPayoff = maxMonths
+				monthsToPayoff = MaxProjectionMonths
 			}
 		}
 

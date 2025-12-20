@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -18,7 +19,13 @@ var payCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		db := GetDB()
 
-		identifier := args[0]
+		// Trim whitespace from identifier
+		identifier := strings.TrimSpace(args[0])
+		if identifier == "" {
+			fmt.Println("Error: Debt identifier cannot be empty")
+			return
+		}
+
 		amount, err := strconv.ParseFloat(args[1], 64)
 		if err != nil || amount <= 0 {
 			fmt.Println("Error: Amount must be a positive number")
@@ -81,14 +88,14 @@ var payCmd = &cobra.Command{
 
 		// If debt is paid off, add its minimum payment to the snowball amount
 		if balanceAfter <= 0 {
-			settings, err := models.GetSettings(db)
+			newSnowball := settings.SnowballAmount + debt.MinimumPayment
+			err = models.SetSnowballAmount(db, newSnowball)
 			if err == nil {
-				newSnowball := settings.SnowballAmount + debt.MinimumPayment
-				err = models.SetSnowballAmount(db, newSnowball)
-				if err == nil {
-					fmt.Printf("Payment of $%.2f applied to %s. Debt paid off!\n", amount, debt.Creditor)
-					fmt.Printf("Snowball amount increased to $%.2f (added $%.2f from paid-off debt)\n", newSnowball, debt.MinimumPayment)
-				}
+				fmt.Printf("Payment of $%.2f applied to %s. Debt paid off!\n", amount, debt.Creditor)
+				fmt.Printf("Snowball amount increased to $%.2f (added $%.2f from paid-off debt)\n", newSnowball, debt.MinimumPayment)
+			} else {
+				fmt.Printf("Payment of $%.2f applied to %s. Debt paid off!\n", amount, debt.Creditor)
+				fmt.Printf("Warning: Error updating snowball amount: %v\n", err)
 			}
 		} else {
 			fmt.Printf("Payment of $%.2f applied to %s. New balance: $%.2f\n", amount, debt.Creditor, balanceAfter)
