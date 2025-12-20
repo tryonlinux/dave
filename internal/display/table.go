@@ -10,11 +10,27 @@ import (
 	"github.com/tryonlinux/dave/internal/models"
 )
 
+const asciiArt = `
+ ██████╗  █████╗ ██╗   ██╗███████╗
+ ██╔══██╗██╔══██╗██║   ██║██╔════╝
+ ██║  ██║███████║██║   ██║█████╗
+ ██║  ██║██╔══██║╚██╗ ██╔╝██╔══╝
+ ██████╔╝██║  ██║ ╚████╔╝ ███████╗
+ ╚═════╝ ╚═╝  ╚═╝  ╚═══╝  ╚══════╝
+ Debt Tracker & Payoff Calculator
+`
+
 // RenderDebtsTable creates a formatted table of debts with projections
 func RenderDebtsTable(debts []models.Debt, projections []calculator.DebtProjection, settings *models.Settings) string {
 	if len(debts) == 0 {
-		return "No debts tracked. Add one with: dave add <creditor> <balance> <rate> <payment>"
+		return asciiArt + "\n\nNo debts tracked. Add one with: dave add <creditor> <balance> <rate> <payment>"
 	}
+
+	// Start with ASCII art
+	var output strings.Builder
+	titleStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("86")).Bold(true)
+	output.WriteString(titleStyle.Render(asciiArt))
+	output.WriteString("\n")
 
 	// Calculate debt-free date
 	debtFreeDate := calculator.CalculateDebtFreeDate(projections)
@@ -136,5 +152,5 @@ func RenderDebtsTable(debts []models.Debt, projections []calculator.DebtProjecti
 		FormatCurrency(settings.SnowballAmount),
 		FormatCurrency(totalMonthlyPayment))))
 
-	return header.String() + styled + footer.String()
+	return output.String() + header.String() + styled + footer.String()
 }

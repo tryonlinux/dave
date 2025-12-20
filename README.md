@@ -2,6 +2,11 @@
 
 Dave is a command-line tool for tracking debts and visualizing your path to becoming debt-free using the snowball or avalanche method.
 
+<div align="center">
+  <img src=".github/dave.png" alt="Dave Screenshot" width="800">
+  <p><em>Track your debts, visualize payoff dates, and accelerate your path to financial freedom</em></p>
+</div>
+
 ## Features
 
 - **Multiple Payoff Strategies**: Snowball (lowest balance first), Avalanche (highest interest first), or Manual ordering
