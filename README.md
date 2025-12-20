@@ -216,7 +216,7 @@ dave adjust-order "Student Loan" 1
 ## Building from Source
 
 Requirements:
-- Go 1.21 or later
+- Go 1.25 or later
 
 ```bash
 go mod download
