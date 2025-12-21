@@ -2,15 +2,32 @@ package display
 
 import (
 	"fmt"
+	"strings"
 	"time"
 )
 
 // FormatCurrency formats a float as currency with comma separators
 func FormatCurrency(amount float64) string {
+	sign := ""
 	if amount < 0 {
-		return fmt.Sprintf("-$%.2f", -amount)
+		sign = "-"
+		amount = -amount
 	}
-	return fmt.Sprintf("$%.2f", amount)
+
+	formatted := fmt.Sprintf("%.2f", amount)
+	parts := strings.Split(formatted, ".")
+	intPart := parts[0]
+	decimalPart := parts[1]
+
+	var withCommas strings.Builder
+	for i, digit := range intPart {
+		if i > 0 && (len(intPart)-i)%3 == 0 {
+			withCommas.WriteByte(',')
+		}
+		withCommas.WriteRune(digit)
+	}
+
+	return fmt.Sprintf("%s$%s.%s", sign, withCommas.String(), decimalPart)
 }
 
 // FormatPercent formats a float as a percentage
