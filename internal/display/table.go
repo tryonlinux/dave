@@ -70,7 +70,15 @@ func RenderDebtsTable(debts []models.Debt, projections []calculator.DebtProjecti
 	t := table.New().
 		Border(lipgloss.NormalBorder()).
 		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.Color("8"))).
-		Headers("#", "Creditor", "Original", "Current", "Rate", "Payment", "Interest", "Payoff", "Months", "Years")
+		Headers("#", "Creditor", "Original", "Current", "Rate", "Payment", "Interest", "Payoff", "Months", "Years").
+		StyleFunc(func(row, col int) lipgloss.Style {
+			style := lipgloss.NewStyle()
+			// Right-align numeric columns (all except #=0 and Creditor=1)
+			if col >= 2 {
+				style = style.Align(lipgloss.Right)
+			}
+			return style
+		})
 
 	// Add data rows
 	for i, debt := range debts {

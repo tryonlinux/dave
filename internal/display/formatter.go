@@ -3,14 +3,16 @@ package display
 import (
 	"fmt"
 	"time"
+
+	"github.com/dustin/go-humanize"
 )
 
 // FormatCurrency formats a float as currency with comma separators
 func FormatCurrency(amount float64) string {
 	if amount < 0 {
-		return fmt.Sprintf("-$%.2f", -amount)
+		return "-$" + humanize.CommafWithDigits(amount*-1, 2)
 	}
-	return fmt.Sprintf("$%.2f", amount)
+	return "$" + humanize.CommafWithDigits(amount, 2)
 }
 
 // FormatPercent formats a float as a percentage
