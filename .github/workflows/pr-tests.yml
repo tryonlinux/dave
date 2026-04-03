@@ -28,7 +28,7 @@ jobs:
       - name: Run tests
         id: test
         run: |
-          go test -v ./tests/... 2>&1 | tee test-output.txt
+          go test -v ./... 2>&1 | tee test-output.txt
           echo "test_exit_code=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT
 
       - name: Comment PR with test results
